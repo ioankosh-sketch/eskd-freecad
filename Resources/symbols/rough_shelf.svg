@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- ЕСКД for FreeCAD: знак шероховатости, высота текста Ra 5 мм -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+    xmlns:freecad="http://www.freecadweb.org/wiki/index.php?title=Svg_Namespace"
+    width="24mm" height="14mm" viewBox="0 0 24 14">
+<path d="M 3.5 6 L 7.5 13 L 11.5 6" fill="none" stroke="#000000" stroke-width="0.5"/>
+<path d="M 11.5 6 L 22.5 6" fill="none" stroke="#000000" stroke-width="0.5"/>
+<text freecad:editable="Ra" x="17" y="5.3" style="font-style:normal;fill:#000000;font-family:'GOSTRUS';font-size:5px;text-anchor:middle"><tspan></tspan></text>
+</svg>

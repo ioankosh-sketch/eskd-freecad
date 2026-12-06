@@ -1,0 +1,98 @@
+{
+  "schema": 2,
+  "description": "Проверенные размерные ряды библиотеки ЕСКД. Все размеры в мм.",
+  "families": {
+    "bolt_hex": {
+      "title": "Болт с шестигранной головкой",
+      "specification_name": "Болт",
+      "standard": "ГОСТ 7798-70",
+      "source": "https://kaskad-stroy.com/pdf/gost/32_gost_7798-70.pdf",
+      "lengths": [20, 25, 30, 35, 40, 45, 50, 60, 70, 80],
+      "strengths": ["5.8", "8.8", "10.9"],
+      "default_strength": "8.8"
+    },
+    "nut_hex": {
+      "title": "Гайка шестигранная",
+      "specification_name": "Гайка",
+      "standard": "ГОСТ 5915-70",
+      "source": "https://mmk-metiz.ru/buyers/product/gost/gost_5915-70_gayki.pdf"
+    },
+    "washer_flat": {
+      "title": "Шайба плоская",
+      "specification_name": "Шайба",
+      "standard": "ГОСТ 11371-78",
+      "source": "https://mc.ru/gost/gost11371-78.pdf"
+    },
+    "washer_spring": {
+      "title": "Шайба пружинная нормальная",
+      "specification_name": "Шайба",
+      "standard": "ГОСТ 6402-70",
+      "source": "https://mc.ru/gost/gost6402-70.pdf"
+    },
+    "screw_cheese_slot": {
+      "title": "Винт с цилиндрической головкой и прямым шлицем",
+      "tree_name": "Винт цилиндрический",
+      "specification_name": "Винт",
+      "standard": "ГОСТ 1491-80",
+      "source": "https://meganorm.ru/Data/28/2847.pdf",
+      "lengths": [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+      "length_limits": {"3": [6, 30], "4": [6, 40], "5": [6, 50], "6": [8, 60], "8": [12, 70], "10": [20, 70], "12": [20, 80]},
+      "strengths": ["4.8", "5.8", "8.8"],
+      "default_strength": "4.8",
+      "length_includes_head": false
+    },
+    "screw_round_slot": {
+      "title": "Винт с полукруглой головкой и прямым шлицем",
+      "tree_name": "Винт полукруглый",
+      "specification_name": "Винт",
+      "standard": "ГОСТ 17473-80",
+      "source": "https://mmk-metiz.ru/buyers/product/gost/gost_17473-80-.pdf",
+      "lengths": [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+      "length_limits": {"3": [6, 30], "4": [6, 40], "5": [6, 50], "6": [8, 55], "8": [12, 70], "10": [20, 70], "12": [20, 80]},
+      "strengths": ["4.8", "5.8", "8.8"],
+      "default_strength": "4.8",
+      "length_includes_head": false
+    },
+    "screw_countersunk_slot": {
+      "title": "Винт с потайной головкой и прямым шлицем",
+      "tree_name": "Винт потайной",
+      "specification_name": "Винт",
+      "standard": "ГОСТ 17475-80",
+      "source": "https://mmk-metiz.ru/buyers/product/gost/gost_17475-80--.pdf",
+      "lengths": [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+      "length_limits": {"3": [6, 30], "4": [6, 40], "5": [6, 50], "6": [8, 60], "8": [8, 80], "10": [16, 80], "12": [16, 80]},
+      "strengths": ["4.8", "5.8", "8.8"],
+      "default_strength": "4.8",
+      "length_includes_head": true
+    },
+    "screw_socket_head": {
+      "title": "Винт с цилиндрической головкой и внутренним шестигранником",
+      "tree_name": "Винт с внутренним шестигранником",
+      "specification_name": "Винт",
+      "standard": "ГОСТ 11738-84",
+      "source": "https://files.stroyinf.ru/Data2/1/4294839/4294839451.pdf",
+      "lengths": [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+      "length_limits": {"3": [6, 30], "4": [8, 40], "5": [10, 50], "6": [12, 60], "8": [16, 80], "10": [20, 80], "12": [25, 80]},
+      "strengths": ["8.8", "10.9", "12.9"],
+      "default_strength": "8.8",
+      "length_includes_head": false
+    }
+  },
+  "sizes": {
+    "6": {"d": 6, "pitch": 1.0, "bolt_s": 10, "bolt_k": 4.0, "nut_s": 10, "nut_m": 5.2, "flat_inner_a": 6.4, "flat_inner_c": 6.6, "flat_outer": 12, "flat_thickness": 1.6, "spring_inner": 6.1, "spring_section": 1.4},
+    "8": {"d": 8, "pitch": 1.25, "bolt_s": 13, "bolt_k": 5.3, "nut_s": 13, "nut_m": 6.8, "flat_inner_a": 8.4, "flat_inner_c": 9.0, "flat_outer": 16, "flat_thickness": 1.6, "spring_inner": 8.2, "spring_section": 2.0},
+    "10": {"d": 10, "pitch": 1.5, "bolt_s": 16, "bolt_k": 6.4, "nut_s": 16, "nut_m": 8.4, "flat_inner_a": 10.5, "flat_inner_c": 11.0, "flat_outer": 20, "flat_thickness": 2.0, "spring_inner": 10.2, "spring_section": 2.5},
+    "12": {"d": 12, "pitch": 1.75, "bolt_s": 18, "bolt_k": 7.5, "nut_s": 18, "nut_m": 10.8, "flat_inner_a": 13.0, "flat_inner_c": 13.5, "flat_outer": 24, "flat_thickness": 2.5, "spring_inner": 12.2, "spring_section": 3.0},
+    "16": {"d": 16, "pitch": 2.0, "bolt_s": 24, "bolt_k": 10.0, "nut_s": 24, "nut_m": 14.8, "flat_inner_a": 17.0, "flat_inner_c": 17.5, "flat_outer": 30, "flat_thickness": 3.0, "spring_inner": 16.3, "spring_section": 4.0},
+    "20": {"d": 20, "pitch": 2.5, "bolt_s": 30, "bolt_k": 12.5, "nut_s": 30, "nut_m": 18.0, "flat_inner_a": 21.0, "flat_inner_c": 22.0, "flat_outer": 37, "flat_thickness": 3.0, "spring_inner": 20.5, "spring_section": 5.0}
+  },
+  "screw_sizes": {
+    "3": {"d": 3, "pitch": 0.5, "head_d": 5.5, "cheese_k": 2.0, "round_k": 2.1, "round_r": 2.9, "csk_d": 5.6, "csk_k": 1.65, "socket_k": 3.0, "socket_s": 2.5, "socket_t": 1.3, "thread_b": 12, "socket_thread_b": 18, "slot_n": 0.8, "slot_cheese_h": 1.1, "slot_round_h": 1.2, "slot_csk_h": 0.725},
+    "4": {"d": 4, "pitch": 0.7, "head_d": 7.0, "cheese_k": 2.6, "round_k": 2.8, "round_r": 3.6, "csk_d": 7.4, "csk_k": 2.2, "socket_k": 4.0, "socket_s": 3.0, "socket_t": 2.0, "thread_b": 14, "socket_thread_b": 20, "slot_n": 1.0, "slot_cheese_h": 1.4, "slot_round_h": 1.8, "slot_csk_h": 0.95},
+    "5": {"d": 5, "pitch": 0.8, "head_d": 8.5, "cheese_k": 3.3, "round_k": 3.5, "round_r": 4.4, "csk_d": 9.2, "csk_k": 2.5, "socket_k": 5.0, "socket_s": 4.0, "socket_t": 2.5, "thread_b": 16, "socket_thread_b": 22, "slot_n": 1.2, "slot_cheese_h": 1.75, "slot_round_h": 2.3, "slot_csk_h": 1.225},
+    "6": {"d": 6, "pitch": 1.0, "head_d": 10.0, "cheese_k": 3.9, "round_k": 4.2, "round_r": 5.1, "csk_d": 11.0, "csk_k": 3.0, "socket_k": 6.0, "socket_s": 5.0, "socket_t": 3.0, "thread_b": 18, "socket_thread_b": 24, "slot_n": 1.6, "slot_cheese_h": 2.05, "slot_round_h": 2.5, "slot_csk_h": 1.4},
+    "8": {"d": 8, "pitch": 1.25, "head_d": 13.0, "cheese_k": 5.0, "round_k": 5.6, "round_r": 6.6, "csk_d": 14.5, "csk_k": 4.0, "socket_k": 8.0, "socket_s": 6.0, "socket_t": 4.0, "thread_b": 22, "socket_thread_b": 28, "slot_n": 2.0, "slot_cheese_h": 2.55, "slot_round_h": 3.5, "slot_csk_h": 1.85},
+    "10": {"d": 10, "pitch": 1.5, "head_d": 16.0, "cheese_k": 6.0, "round_k": 7.0, "round_r": 8.1, "csk_d": 18.0, "csk_k": 5.0, "socket_k": 10.0, "socket_s": 8.0, "socket_t": 5.0, "thread_b": 26, "socket_thread_b": 32, "slot_n": 2.5, "slot_cheese_h": 2.95, "slot_round_h": 4.0, "slot_csk_h": 2.3},
+    "12": {"d": 12, "pitch": 1.75, "head_d": 18.0, "cheese_k": 7.0, "round_k": 8.0, "round_r": 9.1, "csk_d": 21.5, "csk_k": 6.0, "socket_k": 12.0, "socket_s": 10.0, "socket_t": 6.0, "thread_b": 30, "socket_thread_b": 36, "slot_n": 3.0, "slot_cheese_h": 3.5, "slot_round_h": 4.2, "slot_csk_h": 2.7}
+  }
+}

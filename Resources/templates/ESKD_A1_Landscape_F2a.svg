@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  ЕСКД for FreeCAD — шаблон TechDraw.
+  Формат A1 (альбомная), форма 2а (последующий лист) по ГОСТ 2.104-2006.
+  Рамка по ГОСТ 2.301-68 (поля 20/5/5/5 мм).
+  Размеры в миллиметрах. Редактируемые поля помечены freecad:editable.
+  Шрифт: GOSTRUS type A (https://fontlibrary.org/ru/font/gostrus-type-a).
+-->
+<svg
+    xmlns="http://www.w3.org/2000/svg" version="1.1"
+    xmlns:freecad="http://www.freecadweb.org/wiki/index.php?title=Svg_Namespace"
+    width="841mm" height="594mm" viewBox="0 0 841 594">
+
+    <!-- Рамка чертежа -->
+    <rect id="drawing-border"
+        style="fill:none;stroke:#000000;stroke-width:0.6"
+        width="816" height="584" x="20" y="5" />
+
+    <!-- Графа 26: повторное обозначение, повёрнутое на 180 градусов -->
+    <g style="fill:none;stroke:#000000;stroke-width:0.6">
+        <rect width="70" height="14" x="20" y="5" />
+    </g>
+    <g style="font-style:italic;font-size:8px;text-anchor:middle;fill:#000000;font-family:'GOSTRUS'"
+        transform="rotate(-180,55,12.5)">
+        <text freecad:editable="Обозначение повернутое" x="55" y="15.5"><tspan></tspan></text>
+    </g>
+    <!-- Основная надпись (смещена в правый нижний угол рамки) -->
+    <g transform="translate(631,297)">
+185x15, правая нижняя часть рамки -->
+    <g id="titleblock-thick"
+        style="fill:none;stroke:#000000;stroke-width:0.6">
+        <rect width="185" height="15" x="20" y="277" />
+        <path d="m 27,277 v 15" />
+        <path d="m 37,277 v 15" />
+        <path d="m 60,277 v 15" />
+        <path d="m 75,277 v 15" />
+        <path d="m 85,277 v 15" />
+        <path d="m 195,277 v 15" />
+    </g>
+    <g id="titleblock-thin"
+        style="fill:none;stroke:#000000;stroke-width:0.3">
+        <path d="m 20,282 h 65" />
+        <path d="m 20,287 h 65" />
+        <path d="m 195,285 h 10" />
+    </g>
+
+    <!-- Постоянные подписи граф -->
+    <g style="font-style:italic;font-size:4px;text-anchor:start;fill:#000000;font-family:'GOSTRUS'">
+        <text x="20.6" y="290.5">Изм.</text>
+        <text x="28" y="290.5">Лист</text>
+        <text x="42.3" y="290.5">№ докум.</text>
+        <text x="64" y="290.5">Подп.</text>
+        <text x="76" y="290.5">Дата</text>
+        <text x="196" y="284">Лист</text>
+    </g>
+
+    <!-- Редактируемые поля -->
+    <g style="font-style:italic;font-size:12px;text-anchor:middle;fill:#000000;font-family:'GOSTRUS'">
+        <text freecad:editable="Обозначение" x="140" y="289"><tspan></tspan></text>
+    </g>
+    <g style="font-style:italic;font-size:4px;text-anchor:middle;fill:#000000;font-family:'GOSTRUS'">
+        <text freecad:editable="Номер листа" x="200" y="290"><tspan></tspan></text>
+    </g>
+    </g>
+
+    <!-- Дополнительные графы (учётные) вдоль левого поля -->
+    <g style="fill:none;stroke:#000000;stroke-width:0.6">
+        <rect width="12" height="120" x="8" y="5" />
+        <path d="m 13,5 v 120" />
+        <path d="m 8,65 h 12" />
+        <rect width="12" height="145" x="8" y="444" />
+        <path d="m 13,444 v 145" />
+        <path d="m 8,479 h 12" />
+        <path d="m 8,504 h 12" />
+        <path d="m 8,529 h 12" />
+        <path d="m 8,564 h 12" />
+    </g>
+    <g style="font-style:italic;font-size:4px;text-anchor:middle;fill:#000000;font-family:'GOSTRUS'"
+        transform="matrix(0,-1,1,0,0,0)">
+        <text x="-35" y="11.5">Перв. примен.</text>
+        <text x="-96" y="11.5">Справ. №</text>
+        <text x="-462" y="11.5">Подп. и дата</text>
+        <text x="-492" y="11.5">Инв. № дубл.</text>
+        <text x="-517" y="11.5">Взам. инв. №</text>
+        <text x="-547" y="11.5">Подп. и дата</text>
+        <text x="-577" y="11.5">Инв. № подл</text>
+    </g>
+    <g style="font-style:italic;font-size:4px;text-anchor:middle;fill:#000000;font-family:'GOSTRUS'">
+        <text freecad:editable="Первичная применяемость" x="15" y="35" transform="rotate(-90,16.5,34)"><tspan></tspan></text>
+        <text freecad:editable="Справ №" x="15" y="96" transform="rotate(-90,16.5,95)"><tspan></tspan></text>
+        <text freecad:editable="Подп и дата дубликата" x="15" y="462" transform="rotate(-90,16.5,461)"><tspan></tspan></text>
+        <text freecad:editable="Инв № дубл" x="15" y="492" transform="rotate(-90,16.5,491)"><tspan></tspan></text>
+        <text freecad:editable="Взам инв №" x="15" y="517" transform="rotate(-90,16.5,516)"><tspan></tspan></text>
+        <text freecad:editable="Подп и дата подлинника" x="15" y="547" transform="rotate(-90,16.5,546)"><tspan></tspan></text>
+        <text freecad:editable="Инв № подл" x="15" y="577" transform="rotate(-90,16.5,576)"><tspan></tspan></text>
+    </g>
+
+<!-- DrawingContent -->
+</svg>
