@@ -17,34 +17,35 @@ _ACTIVE_DIALOGS = []
 class StandardPartDialog(QtWidgets.QDialog):
     """Немодальный каталог: дерево, исполнения, параметры и повторная вставка."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, edit_object=None):
         super(StandardPartDialog, self).__init__(parent)
+        self.edit_object = edit_object
         self.created_object = None
         self.created_objects = []
         self.attachment = None
         self.attachment_object = None
         self.attachment_subelement = ""
         self._shape_cache = {}
-        self._diameter = 10
+        self._diameter = "10"
         self._updating = False
-        self.setWindowTitle("Библиотека стандартных изделий ЕСКД — каталог")
+        self.setWindowTitle("Изменение стандартного изделия ЕСКД" if edit_object is not None
+                            else "Библиотека стандартных изделий ЕСКД — каталог")
         self.resize(1320, 780)
 
         main_layout = QtWidgets.QVBoxLayout(self)
         splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
         main_layout.addWidget(splitter, 1)
-
         tree_panel = QtWidgets.QWidget()
         tree_layout = QtWidgets.QVBoxLayout(tree_panel)
         tree_layout.setContentsMargins(0, 0, 0, 0)
         tree_layout.addWidget(QtWidgets.QLabel("<b>Разделы каталога</b>"))
         self.search = QtWidgets.QLineEdit()
-        self.search.setPlaceholderText("Поиск: винт, болт, ГОСТ, шайба…")
+        self.search.setPlaceholderText("Поиск: винт, шпонка, ГОСТ, кольцо…")
         self.search.setClearButtonEnabled(True)
         tree_layout.addWidget(self.search)
         self.catalog_tree = QtWidgets.QTreeWidget()
         self.catalog_tree.setHeaderLabels(["Изделие", "Стандарт"])
-        self.catalog_tree.setColumnWidth(0, 175)
+        self.catalog_tree.setColumnWidth(0, 205)
         self.catalog_tree.setRootIsDecorated(True)
         tree_layout.addWidget(self.catalog_tree, 1)
         splitter.addWidget(tree_panel)
@@ -59,40 +60,36 @@ class StandardPartDialog(QtWidgets.QDialog):
         table_layout.addWidget(QtWidgets.QLabel("<b>Типоразмеры и исполнения</b>"))
         self.size_table = QtWidgets.QTableWidget(0, 4)
         self.size_table.setHorizontalHeaderLabels(
-            ["Размер", "Шаг, мм", "Ключ / Ø, мм", "Высота / t, мм"])
+            ["Размер", "Шаг, мм", "Габарит / Ø, мм", "Высота / t, мм"])
         self.size_table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.size_table.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
         self.size_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.size_table.setAlternatingRowColors(True)
         self.size_table.verticalHeader().setVisible(False)
         self.size_table.horizontalHeader().setStretchLastSection(True)
-        self.size_table.setColumnWidth(0, 75)
+        self.size_table.setColumnWidth(0, 105)
         self.size_table.setColumnWidth(1, 80)
-        self.size_table.setColumnWidth(2, 115)
+        self.size_table.setColumnWidth(2, 125)
         table_layout.addWidget(self.size_table, 1)
 
         parameters = QtWidgets.QGroupBox("Параметры выбранного исполнения")
         form = QtWidgets.QFormLayout(parameters)
         table_layout.addWidget(parameters)
         self.length = QtWidgets.QComboBox()
-        self.length_label = QtWidgets.QLabel("Длина болта:")
+        self.length_label = QtWidgets.QLabel("Длина:")
         form.addRow(self.length_label, self.length)
-
         self.strength = QtWidgets.QComboBox()
         self.strength_label = QtWidgets.QLabel("Класс прочности:")
         form.addRow(self.strength_label, self.strength)
-
         self.washer_class = QtWidgets.QComboBox()
         self.washer_class.addItems(["A", "C"])
         form.addRow("Класс точности шайбы:", self.washer_class)
-
         self.thread_visible = QtWidgets.QCheckBox("Показывать условную резьбу")
         self.thread_visible.setChecked(True)
         self.thread_visible.setToolTip(
             "Лёгкие винтовые линии сохраняются в FCStd как косметические рёбра; "
             "спиральная канавка в теле не вырезается.")
         form.addRow("Резьба:", self.thread_visible)
-
         self.designation = QtWidgets.QLineEdit()
         self.designation.setReadOnly(True)
         form.addRow("Обозначение:", self.designation)
@@ -113,7 +110,7 @@ class StandardPartDialog(QtWidgets.QDialog):
         preview_hint.setWordWrap(True)
         preview_layout.addWidget(preview_hint)
         splitter.addWidget(preview_panel)
-        splitter.setSizes([235, 475, 500])
+        splitter.setSizes([255, 475, 500])
 
         placement_box = QtWidgets.QGroupBox("Размещение")
         placement_layout = QtWidgets.QVBoxLayout(placement_box)
@@ -126,7 +123,6 @@ class StandardPartDialog(QtWidgets.QDialog):
         mode_layout.addWidget(self.coordinates_mode)
         mode_layout.addWidget(self.attachment_mode)
         mode_layout.addStretch(1)
-
         target_layout = QtWidgets.QHBoxLayout()
         placement_layout.addLayout(target_layout)
         self.coordinates_widget = QtWidgets.QWidget()
@@ -141,7 +137,6 @@ class StandardPartDialog(QtWidgets.QDialog):
             self.placement.append(spin)
             coordinates_form.addRow("Координата %s:" % axis, spin)
         target_layout.addWidget(self.coordinates_widget)
-
         self.select_target_button = QtWidgets.QPushButton("Взять грань/отверстие из выделения")
         self.select_target_button.setToolTip(
             "Выделите в 3D-виде плоскую грань, круговую кромку или внутреннюю "
@@ -150,7 +145,6 @@ class StandardPartDialog(QtWidgets.QDialog):
         self.target_label = QtWidgets.QLabel("Посадочная геометрия ещё не выбрана.")
         self.target_label.setWordWrap(True)
         target_layout.addWidget(self.target_label, 1)
-
         self.follow_attachment = QtWidgets.QCheckBox(
             "Автоматически следить за посадочной геометрией")
         self.follow_attachment.setChecked(True)
@@ -158,21 +152,20 @@ class StandardPartDialog(QtWidgets.QDialog):
             "После пересчёта детали изделие переместится вслед за связанной гранью "
             "или отверстием. Слежение можно отключить для каждого изделия.")
         placement_layout.addWidget(self.follow_attachment)
-
         note = QtWidgets.QLabel(
-            "Резьба условная: винтовые линии, без тяжёлой нарезки. Шлицы и "
-            "шестигранные углубления винтов входят в твёрдое тело; у болтов и гаек "
-            "смоделированы фаски головок. При сохранении ссылки FaceN/EdgeN привязка "
-            "следует за деталью; модель остаётся самостоятельным Part::Feature.")
+            "Резьба условная: винтовые линии, без тяжёлой нарезки. Каждое изделие — "
+            "самостоятельный Part::Feature с одним твёрдым телом. При сохранении ссылки "
+            "FaceN/EdgeN привязка следует за деталью. Размеры соответствуют указанному "
+            "источнику; перед производством выполните нормоконтроль по действующему ГОСТ.")
         note.setWordWrap(True)
         main_layout.addWidget(note)
-
         self.status_label = QtWidgets.QLabel("")
         self.status_label.setWordWrap(True)
         main_layout.addWidget(self.status_label)
         buttons = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
-        buttons.button(QtWidgets.QDialogButtonBox.Ok).setText("Вставить")
+        buttons.button(QtWidgets.QDialogButtonBox.Ok).setText(
+            "Применить изменения" if edit_object is not None else "Вставить")
         buttons.button(QtWidgets.QDialogButtonBox.Cancel).setText("Закрыть")
         buttons.accepted.connect(self.create_part)
         buttons.rejected.connect(self.reject)
@@ -189,27 +182,55 @@ class StandardPartDialog(QtWidgets.QDialog):
         self.select_target_button.clicked.connect(self.read_selection)
         self.select_family("bolt_hex")
         self.update_placement_mode()
-        self.read_selection(silent=True)
+        if edit_object is not None:
+            self.select_family(str(edit_object.ESKD_PartType))
+            size_key = str(getattr(edit_object, "ESKD_SizeKey", ""))
+            if not size_key:
+                key = str(getattr(edit_object, "ESKD_LibraryKey", ""))
+                parts = key.split("|") if key else []
+                size_key = parts[1] if len(parts) > 1 else str(edit_object.ESKD_ThreadDiameter)
+            self.select_diameter(size_key)
+            length_value = getattr(edit_object, "ESKD_Length", standard_parts.DEFAULT_LENGTH)
+            length_number = int(round(float(getattr(length_value, "Value", length_value))))
+            length_index = self.length.findData(length_number)
+            if length_index >= 0:
+                self.length.setCurrentIndex(length_index)
+            strength_index = self.strength.findText(
+                str(getattr(edit_object, "ESKD_StrengthClass", "8.8")))
+            if strength_index >= 0:
+                self.strength.setCurrentIndex(strength_index)
+            washer_index = self.washer_class.findText(
+                str(getattr(edit_object, "ESKD_AccuracyClass", "A")))
+            if washer_index >= 0:
+                self.washer_class.setCurrentIndex(washer_index)
+            self.thread_visible.setChecked(bool(getattr(edit_object, "ESKD_ThreadVisible", True)))
+            placement_box.setEnabled(False)
+            note.setText(
+                "Режим изменения: обновляются модель, размеры и обозначение. "
+                "Имя объекта, положение, материал и привязка сохраняются. "
+                "Для вставки нового изделия закройте окно, снимите выделение "
+                "и снова нажмите «Стандартное изделие».")
+            self.update_state()
+            self.status_label.setText("Изменяется: %s" % edit_object.Label)
+        else:
+            self.read_selection(silent=True)
 
     def _build_tree(self):
-        root = QtWidgets.QTreeWidgetItem(["Крепёж", ""])
-        root.setData(0, QtCore.Qt.UserRole, "group:fasteners")
+        root = QtWidgets.QTreeWidgetItem(["Стандартные изделия", ""])
+        root.setData(0, QtCore.Qt.UserRole, "group:all")
         self.catalog_tree.addTopLevelItem(root)
         groups = {}
-        for title, keys in (
-            ("Болты", ("bolt_hex",)),
-            ("Винты", standard_parts.SCREW_FAMILIES),
-            ("Гайки", ("nut_hex",)),
-            ("Шайбы", ("washer_flat", "washer_spring")),
-        ):
-            group = QtWidgets.QTreeWidgetItem(root, [title, ""])
-            group.setData(0, QtCore.Qt.UserRole, "group:" + title)
-            groups[title] = group
-            for key in keys:
-                data = standard_parts.FAMILIES[key]
-                item = QtWidgets.QTreeWidgetItem(group, [data["title"], data["standard"]])
-                item.setData(0, QtCore.Qt.UserRole, key)
-                item.setToolTip(0, data["title"] + " " + data["standard"])
+        order = []
+        for key, data in standard_parts.FAMILIES.items():
+            category = data.get("category", "Прочие изделия")
+            if category not in groups:
+                group = QtWidgets.QTreeWidgetItem(root, [category, ""])
+                group.setData(0, QtCore.Qt.UserRole, "group:" + category)
+                groups[category] = group
+                order.append(category)
+            item = QtWidgets.QTreeWidgetItem(groups[category], [data["title"], data["standard"]])
+            item.setData(0, QtCore.Qt.UserRole, key)
+            item.setToolTip(0, data["title"] + " " + data["standard"])
         root.setExpanded(True)
         for group in groups.values():
             group.setExpanded(True)
@@ -258,7 +279,7 @@ class StandardPartDialog(QtWidgets.QDialog):
         raise ValueError("Неизвестное семейство: %s" % family)
 
     def select_diameter(self, diameter):
-        diameter = int(diameter)
+        diameter = standard_parts.size_key(diameter, self.family_key())
         for row in range(self.size_table.rowCount()):
             item = self.size_table.item(row, 0)
             if item.data(QtCore.Qt.UserRole) == diameter:
@@ -282,14 +303,14 @@ class StandardPartDialog(QtWidgets.QDialog):
         try:
             self.size_table.setRowCount(0)
             for size_key in standard_parts.size_keys(family):
-                row_data = standard_parts.get_size(int(size_key), family)
+                row_data = standard_parts.get_size(size_key, family)
                 row = self.size_table.rowCount()
                 self.size_table.insertRow(row)
                 values = self._table_values(family, row_data)
                 for column, text in enumerate(values):
                     item = QtWidgets.QTableWidgetItem(text)
                     if column == 0:
-                        item.setData(QtCore.Qt.UserRole, int(size_key))
+                        item.setData(QtCore.Qt.UserRole, size_key)
                     item.setTextAlignment(QtCore.Qt.AlignCenter)
                     self.size_table.setItem(row, column, item)
             selected_row = 0
@@ -304,21 +325,59 @@ class StandardPartDialog(QtWidgets.QDialog):
 
     @staticmethod
     def _table_values(family, row):
+        num = standard_parts._number
+        pitch = num(row["pitch"]) if "pitch" in row else "—"
+        nominal = ("М" + num(row["d"])) if "pitch" in row else num(row["d"])
+        if family == "oring_rubber":
+            nominal = row["code"]
         if family == "bolt_hex":
-            return ("М%d" % row["d"], "%g" % row["pitch"],
-                    "%g" % row["bolt_s"], "%g" % row["bolt_k"])
+            return nominal, pitch, num(row["bolt_s"]), num(row["bolt_k"])
         if standard_parts.is_screw(family):
-            return ("М%d" % row["d"], "%g" % row["pitch"],
-                    "Ø%g" % standard_parts.screw_head_diameter(row, family),
-                    "%g" % standard_parts.screw_head_height(row, family))
+            return nominal, pitch, "Ø" + num(standard_parts.screw_head_diameter(row, family)), \
+                num(standard_parts.screw_head_height(row, family))
         if family == "nut_hex":
-            return ("М%d" % row["d"], "%g" % row["pitch"],
-                    "%g" % row["nut_s"], "%g" % row["nut_m"])
+            return nominal, pitch, num(row["nut_s"]), num(row["nut_m"])
         if family == "washer_flat":
-            return ("М%d" % row["d"], "—", "Ø%g" % row["flat_outer"],
-                    "%g" % row["flat_thickness"])
-        return ("М%d" % row["d"], "—", "Ø%g" % row["spring_inner"],
-                "%g" % (2.0 * row["spring_section"]))
+            return nominal, pitch, "Ø" + num(row["flat_outer"]), num(row["flat_thickness"])
+        if family == "washer_spring":
+            return nominal, pitch, "Ø" + num(row["spring_inner"]), num(2.0 * row["spring_section"])
+        if family == "stud_1d":
+            return nominal, pitch, "b₁ " + num(row["b1"]), "b₂ " + num(row["b2"])
+        if family in ("pin_cylindrical", "pin_taper"):
+            return nominal, pitch, "Ø" + num(row["d"]), "c " + num(row["c"])
+        if family == "key_prismatic":
+            return "b " + num(row["b"]), pitch, "h " + num(row["h"]), "t₁ " + num(row["t1"])
+        if family == "cotter_pin":
+            return num(row["d"]), pitch, "Ø " + num(row["eye_d"]), "l₁ " + num(row["l1"])
+        if family == "rivet_round":
+            return num(row["d"]), pitch, "Ø" + num(row["head_d"]), num(row["head_h"])
+        if family == "nut_wing":
+            return nominal, pitch, "L " + num(row["L"]), "H " + num(row["H"])
+        if family == "retaining_ring_external":
+            return num(row["d"]), pitch, "Ø" + num(row["d3"]), "s " + num(row["s"])
+        if family == "oring_rubber":
+            return nominal, pitch, "Ø" + num(row["inner_d"]), "Ø" + num(row["section"])
+        if family == "eye_bolt":
+            return nominal, pitch, "Ø" + num(row["eye_outer"]), "l " + num(row["length"])
+        if family == "set_screw_flat":
+            return nominal, pitch, "n " + num(row["slot_n"]), "Øп " + num(row["flat_d"])
+        if family in ("nut_castle", "nut_low", "nut_cap"):
+            height_key = "nut_h" if family == "nut_castle" else (
+                "cap_h" if family == "nut_cap" else "nut_m")
+            return nominal, pitch, "S " + num(row["nut_s"]), num(row[height_key])
+        if family == "retaining_ring_internal":
+            return num(row["d"]), pitch, "Ø" + num(row["d2"]), "s " + num(row["s"])
+        if family == "rivet_countersunk":
+            return num(row["d"]), pitch, "Ø" + num(row["head_d"]), num(row["head_h"])
+        if family == "washer_external_teeth":
+            return num(row["d"]), pitch, "Ø" + num(row["outer_d"]), "s " + num(row["s"])
+        if family == "pin_spring_slotted":
+            return num(row["d"]), pitch, "Ø" + num(row["outer_d"]), "s " + num(row["wall"])
+        if family == "bearing_ball_single":
+            return row["_key"], pitch, "Ø" + num(row["D"]), "B " + num(row["B"])
+        if family == "grease_nipple_straight":
+            return "1." + row["_key"], row["thread"], "S " + num(row["nut_s"]), "H " + num(row["H"])
+        raise ValueError("Нет описания таблицы для %s" % family)
 
     def _size_selected(self):
         if self._updating:
@@ -331,7 +390,6 @@ class StandardPartDialog(QtWidgets.QDialog):
         self.update_state()
 
     def _configure_family_controls(self):
-        """Обновить допустимые длины и классы без рекурсивных сигналов."""
         family = self.family_key()
         data = standard_parts.FAMILIES[family]
         lengths = standard_parts.lengths_for(family, self._diameter)
@@ -345,8 +403,8 @@ class StandardPartDialog(QtWidgets.QDialog):
             for value in lengths:
                 self.length.addItem("%d мм" % value, value)
             if lengths:
-                selected_length = (current_length if current_length in lengths
-                                   else min(lengths, key=lambda value: abs(value - 40)))
+                target = current_length if current_length is not None else standard_parts.DEFAULT_LENGTH
+                selected_length = target if target in lengths else min(lengths, key=lambda value: abs(value - target))
                 self.length.setCurrentIndex(lengths.index(selected_length))
             self.strength.clear()
             self.strength.addItems(strengths)
@@ -357,13 +415,11 @@ class StandardPartDialog(QtWidgets.QDialog):
         finally:
             self.length.blockSignals(False)
             self.strength.blockSignals(False)
-        self.length_label.setText("Длина винта:" if standard_parts.is_screw(family)
-                                  else "Длина болта:")
+        self.length_label.setText(data.get("length_label", "Длина:"))
 
     def values(self):
         return {
-            "family": self.family_key(),
-            "diameter": self._diameter,
+            "family": self.family_key(), "diameter": self._diameter,
             "length": self.length.currentData() or standard_parts.DEFAULT_LENGTH,
             "strength": self.strength.currentText(),
             "washer_class": self.washer_class.currentText(),
@@ -387,60 +443,59 @@ class StandardPartDialog(QtWidgets.QDialog):
         is_screw = standard_parts.is_screw(family)
         is_flat = family == "washer_flat"
         threaded = family in standard_parts.THREADED_FAMILIES
-        self.length.setEnabled(is_bolt or is_screw)
-        self.strength.setEnabled(is_bolt or is_screw)
+        self.length.setEnabled(standard_parts.has_length(family))
+        self.strength.setEnabled(bool(standard_parts.FAMILIES[family].get("strengths")))
         self.washer_class.setEnabled(is_flat)
         self.thread_visible.setEnabled(threaded)
         row = standard_parts.get_size(values["diameter"], family)
         data = standard_parts.FAMILIES[family]
         self.family_title.setText("<b>%s</b><br>%s" % (data["title"], data["standard"]))
         self.designation.setText(standard_parts.designation(**{
-            key: values[key] for key in
-            ("family", "diameter", "length", "strength", "washer_class")}))
+            key: values[key] for key in ("family", "diameter", "length", "strength", "washer_class")}))
         dimensions = []
         if threaded:
-            dimensions.append("Крупный шаг резьбы: %g мм" % row["pitch"])
-        if is_bolt:
-            dimensions.append("Под ключ: %g мм; высота головки: %g мм"
-                              % (row["bolt_s"], row["bolt_k"]))
-            dimensions.append("Условная длина резьбы: %g мм"
-                              % standard_parts.bolt_thread_length(values["diameter"],
-                                                                 values["length"]))
+            if family == "grease_nipple_straight":
+                dimensions.append("Резьба хвостовика: %s" % row["thread"])
+            else:
+                dimensions.append("Крупный шаг резьбы: %s мм" % standard_parts._number(row["pitch"]))
+        if family == "set_screw_flat":
+            dimensions.append("Полностью резьбовой стержень; длина: %s мм" % standard_parts._number(values["length"]))
+            dimensions.append("Прямой шлиц: ширина %s мм; глубина %s мм" % (
+                standard_parts._number(row["slot_n"]), standard_parts._number(row["slot_t"])))
+            dimensions.append("Диаметр плоского конца: %s мм" % standard_parts._number(row["flat_d"]))
+        elif is_bolt:
+            dimensions.append("Под ключ: %g мм; высота головки: %g мм" % (row["bolt_s"], row["bolt_k"]))
+            dimensions.append("Условная длина резьбы: %g мм" % standard_parts.bolt_thread_length(
+                values["diameter"], values["length"]))
             dimensions.append("Конические фаски головки и конца стержня")
         elif is_screw:
-            dimensions.append("Диаметр головки: %g мм; высота головки: %g мм"
-                              % (standard_parts.screw_head_diameter(row, family),
-                                 standard_parts.screw_head_height(row, family)))
-            dimensions.append("Нормальная длина резьбы: %g мм"
-                              % standard_parts.screw_thread_length(
-                                  family, values["diameter"], values["length"]))
+            dimensions.append("Диаметр головки: %g мм; высота головки: %g мм" % (
+                standard_parts.screw_head_diameter(row, family), standard_parts.screw_head_height(row, family)))
+            dimensions.append("Нормальная длина резьбы: %g мм" % standard_parts.screw_thread_length(
+                family, values["diameter"], values["length"]))
             if family == "screw_socket_head":
-                dimensions.append("Внутренний шестигранник: ключ %g мм; глубина %g мм"
-                                  % (row["socket_s"], row["socket_t"]))
+                dimensions.append("Внутренний шестигранник: ключ %g мм; глубина %g мм" % (
+                    row["socket_s"], row["socket_t"]))
             else:
-                depth_key = {"screw_cheese_slot": "slot_cheese_h",
-                             "screw_round_slot": "slot_round_h",
+                depth_key = {"screw_cheese_slot": "slot_cheese_h", "screw_round_slot": "slot_round_h",
                              "screw_countersunk_slot": "slot_csk_h"}[family]
-                dimensions.append("Прямой шлиц: ширина %g мм; глубина %g мм"
-                                  % (row["slot_n"], row[depth_key]))
-            dimensions.append("Длина включает потайную головку"
-                              if data.get("length_includes_head")
+                dimensions.append("Прямой шлиц: ширина %g мм; глубина %g мм" % (row["slot_n"], row[depth_key]))
+            dimensions.append("Длина включает потайную головку" if data.get("length_includes_head")
                               else "Длина указана под головкой")
         elif family == "nut_hex":
-            dimensions.append("Под ключ: %g мм; высота: %g мм"
-                              % (row["nut_s"], row["nut_m"]))
-            dimensions.append("Конические фаски с двух сторон гайки")
+            dimensions += ["Под ключ: %g мм; высота: %g мм" % (row["nut_s"], row["nut_m"]),
+                           "Конические фаски с двух сторон гайки"]
         elif is_flat:
             inner = row["flat_inner_a"] if values["washer_class"] == "A" else row["flat_inner_c"]
-            dimensions.append("Отверстие: %g мм; наружный диаметр: %g мм; толщина: %g мм"
-                              % (inner, row["flat_outer"], row["flat_thickness"]))
+            dimensions.append("Отверстие: %g мм; наружный диаметр: %g мм; толщина: %g мм" % (
+                inner, row["flat_outer"], row["flat_thickness"]))
+        elif family == "washer_spring":
+            dimensions.append("Внутренний диаметр: %g мм; сечение: %g мм; высота: %g мм" % (
+                row["spring_inner"], row["spring_section"], 2.0 * row["spring_section"]))
         else:
-            dimensions.append("Внутренний диаметр: %g мм; сечение: %g мм; высота: %g мм"
-                              % (row["spring_inner"], row["spring_section"],
-                                 2.0 * row["spring_section"]))
-        self.details.setText(
-            "%s<br><a href=\"%s\">Открыть источник размерной таблицы</a>"
-            % ("<br>".join(dimensions), data["source"]))
+            dimensions.extend(self._family_dimensions(family, row, values["length"]))
+        self.details.setText("%s<br><a href=\"%s\">Открыть источник размерной таблицы</a>" % (
+            "<br>".join(dimensions), data["source"]))
         cache_key = (family, values["diameter"], values["length"],
                      values["washer_class"], values["thread_visible"])
         if cache_key not in self._shape_cache:
@@ -448,34 +503,93 @@ class StandardPartDialog(QtWidgets.QDialog):
                 family, values["diameter"], values["length"],
                 values["washer_class"], values["thread_visible"])
         self.preview.set_shape(self._shape_cache[cache_key],
-                               internal_thread=(family == "nut_hex"))
+                               internal_thread=(family in standard_parts.INTERNAL_THREAD_FAMILIES))
         self.status_label.setText("")
+
+    @staticmethod
+    def _family_dimensions(family, row, length):
+        n = standard_parts._number
+        if family == "stud_1d":
+            return ["Ввинчиваемый конец: %s мм; резьба гаечного конца: %s мм" % (n(row["b1"]), n(row["b2"])),
+                    "Посадочная плоскость разделяет концы шпильки"]
+        if family in ("pin_cylindrical", "pin_taper"):
+            result = ["Длина: %s мм; фаска: %s мм" % (n(length), n(row["c"]))]
+            if family == "pin_taper":
+                result.append("Конусность 1:50; большой диаметр: %s мм" % n(float(row["d"]) + float(length) / 50.0))
+            return result
+        if family == "key_prismatic":
+            return ["Ширина: %s мм; высота: %s мм; длина: %s мм" % (n(row["b"]), n(row["h"]), n(length)),
+                    "Исполнение 3: оба торца скруглены радиусом b/2"]
+        if family == "cotter_pin":
+            return ["Диаметр отверстия: %s мм; длина: %s мм" % (n(row["d"]), n(length)),
+                    "Наружный диаметр ушка: %s мм; модель неразведённая" % n(row["eye_d"])]
+        if family == "rivet_round":
+            return ["Стержень: Ø%s × %s мм" % (n(row["d"]), n(length)),
+                    "Головка: Ø%s мм; высота %s мм" % (n(row["head_d"]), n(row["head_h"]))]
+        if family == "nut_wing":
+            return ["Размах лепестков: %s мм; полная высота: %s мм" % (n(row["L"]), n(row["H"])),
+                    "Исполнение 1: литые округлые лепестки без отверстий"]
+        if family == "retaining_ring_external":
+            return ["Внутренний Ø%s мм; наружный Ø%s мм; толщина %s мм" % (n(row["d2"]), n(row["d3"]), n(row["s"])),
+                    "Эксцентрическое разомкнутое кольцо с двумя монтажными отверстиями Ø%s мм" % n(row["d4"])]
+        if family == "oring_rubber":
+            return ["Фактический внутренний Ø%s мм; сечение Ø%s мм" % (n(row["inner_d"]), n(row["section"])),
+                    "Материал по умолчанию: Резина МБС"]
+        if family == "eye_bolt":
+            return ["Проушина: наружный Ø%s мм, внутренний Ø%s мм" % (n(row["eye_outer"]), n(row["eye_inner"])),
+                    "Стержень: %s мм; резьбовой участок: %s мм" % (n(row["length"]), n(row["thread_l"])),
+                    "Справочная грузоподъёмность из таблицы: %s кг; перед подъёмом проверить по ГОСТ" % n(row["capacity"])]
+        if family == "nut_castle":
+            return ["Под ключ: %s мм; полная высота: %s мм" % (n(row["nut_s"]), n(row["nut_h"])),
+                    "Коронка Ø%s мм; шесть прорезей шириной %s мм" % (n(row["crown_d"]), n(row["slot_n"]))]
+        if family == "nut_low":
+            return ["Под ключ: %s мм; высота: %s мм" % (n(row["nut_s"]), n(row["nut_m"])),
+                    "Низкая шестигранная гайка с фасками с двух сторон"]
+        if family == "nut_cap":
+            return ["Под ключ: %s мм; полная высота: %s мм" % (n(row["nut_s"]), n(row["cap_h"])),
+                    "Глухая резьба глубиной %s мм; сферический колпак Ø%s мм" % (n(row["thread_l"]), n(row["cap_d"]))]
+        if family == "retaining_ring_internal":
+            return ["Наружный Ø%s мм; внутренний Ø%s мм; толщина %s мм" % (n(row["d2"]), n(row["d3"]), n(row["s"])),
+                    "Разомкнутое кольцо с двумя лапками и отверстиями Ø%s мм; материал 65Г" % n(row["d4"])]
+        if family == "rivet_countersunk":
+            return ["Общая длина: %s мм; головка Ø%s × %s мм" % (n(length), n(row["head_d"]), n(row["head_h"])),
+                    "Длина включает потайную головку"]
+        if family == "washer_external_teeth":
+            return ["Наружный Ø%s мм; отверстие Ø%s мм; толщина %s мм" % (n(row["outer_d"]), n(row["inner_d"]), n(row["s"])),
+                    "%d наружных зубьев; плоская условная модель без отгибки зубьев" % int(row["teeth"])]
+        if family == "pin_spring_slotted":
+            return ["Длина: %s мм; наружный Ø%s мм; стенка %s мм" % (n(length), n(row["outer_d"]), n(row["wall"])),
+                    "Разрезная трубка с фасками; материал по умолчанию 60С2"]
+        if family == "bearing_ball_single":
+            return ["Обозначение %s: d %s × D %s × B %s мм" % (row["_key"], n(row["d"]), n(row["D"]), n(row["B"])),
+                    "Облегчённая цельная модель с монтажными размерами и торцовыми канавками; без отдельных шариков",
+                    "Справочная масса по таблице: %s кг; материал по умолчанию ШХ15" % n(row["mass"])]
+        if family == "grease_nipple_straight":
+            return ["Резьба: %s; общая высота %s мм" % (row["thread"], n(row["H"])),
+                    "Наружная сборочная модель с каналом; шарик и пружина отдельно не моделируются",
+                    "Справочная масса по таблице: %s кг" % n(row["mass"])]
+        return []
 
     def read_selection(self, checked=False, silent=False):
         errors = []
         for selection in Gui.Selection.getSelectionEx():
             for index, subelement in enumerate(selection.SubElementNames):
-                picked = (selection.PickedPoints[index]
-                          if index < len(selection.PickedPoints) else None)
+                picked = selection.PickedPoints[index] if index < len(selection.PickedPoints) else None
                 try:
-                    attachment = standard_part_placement.resolve_attachment(
-                        selection.Object, subelement, picked)
-                    standard_part_placement.validate_hole(
-                        attachment, self.family_key(), self._diameter)
+                    attachment = standard_part_placement.resolve_attachment(selection.Object, subelement, picked)
+                    standard_part_placement.validate_hole(attachment, self.family_key(), self._diameter)
                 except Exception as exc:
                     errors.append(str(exc))
                     continue
                 self.attachment = attachment
                 self.attachment_object = selection.Object
                 self.attachment_subelement = subelement
-                self.target_label.setText(standard_part_placement.describe(
-                    attachment, selection.Object, subelement))
+                self.target_label.setText(standard_part_placement.describe(attachment, selection.Object, subelement))
                 self.attachment_mode.setChecked(True)
                 self.status_label.setText("Посадочная геометрия считана.")
                 return True
         if not silent:
-            message = ("Выделите одну плоскую грань, круговую кромку отверстия "
-                       "или внутреннюю цилиндрическую поверхность.")
+            message = "Выделите одну плоскую грань, круговую кромку отверстия или внутреннюю цилиндрическую поверхность."
             if errors:
                 message += "\n" + errors[0]
             QtWidgets.QMessageBox.warning(self, "ЕСКД", message)
@@ -486,68 +600,76 @@ class StandardPartDialog(QtWidgets.QDialog):
         return containers[0] if containers else None
 
     def create_part(self):
-        doc = App.ActiveDocument
+        editing = self.edit_object is not None
+        doc = getattr(self.edit_object, "Document", None) if editing else App.ActiveDocument
         if doc is None:
             QtWidgets.QMessageBox.warning(self, "ЕСКД", "Нет активного документа.")
             return
         if self.family_key() is None:
             QtWidgets.QMessageBox.warning(self, "ЕСКД", "Выберите изделие в каталоге.")
             return
-        if self.attachment_mode.isChecked() and self.attachment is None:
+        if not editing and self.attachment_mode.isChecked() and self.attachment is None:
             if not self.read_selection():
                 return
         values = self.values()
         obj = None
+        created = False
         try:
-            container = self._container(doc)
-            if self.attachment_mode.isChecked():
-                if self.attachment_object.Document != doc:
-                    raise standard_part_placement.AttachmentError(
-                        "Посадочная геометрия находится в другом документе.")
-                standard_part_placement.validate_hole(
-                    self.attachment, values["family"], values["diameter"])
-            obj = standard_parts.create_standard_part(doc, **values)
-            if container is not None:
-                container.addObject(obj)
-            if self.attachment_mode.isChecked():
-                obj.Placement = standard_part_placement.local_placement(
-                    self.attachment["placement"], container)
-                standard_part_placement.add_attachment_properties(
-                    obj, self.attachment_object, self.attachment_subelement, self.attachment)
-                obj.ESKD_AttachmentAutoUpdate = self.follow_attachment.isChecked()
+            if editing:
+                obj = standard_parts.edit_standard_part(self.edit_object, **values)
             else:
-                obj.Placement = App.Placement(
-                    App.Vector(*[spin.value() for spin in self.placement]), App.Rotation())
-            doc.recompute()
+                container = self._container(doc)
+                if self.attachment_mode.isChecked():
+                    if self.attachment_object.Document != doc:
+                        raise standard_part_placement.AttachmentError(
+                            "Посадочная геометрия находится в другом документе.")
+                    standard_part_placement.validate_hole(
+                        self.attachment, values["family"], values["diameter"])
+                obj = standard_parts.create_standard_part(doc, **values)
+                created = True
+                if container is not None:
+                    container.addObject(obj)
+                if self.attachment_mode.isChecked():
+                    obj.Placement = standard_part_placement.local_placement(
+                        self.attachment["placement"], container)
+                    standard_part_placement.add_attachment_properties(
+                        obj, self.attachment_object, self.attachment_subelement, self.attachment)
+                    obj.ESKD_AttachmentAutoUpdate = self.follow_attachment.isChecked()
+                else:
+                    obj.Placement = App.Placement(
+                        App.Vector(*[spin.value() for spin in self.placement]), App.Rotation())
+                doc.recompute()
         except Exception as exc:
-            if obj is not None:
+            if created and obj is not None:
                 doc.removeObject(obj.Name)
                 doc.recompute()
-            QtWidgets.QMessageBox.critical(
-                self, "ЕСКД", "Не удалось создать изделие:\n%s" % exc)
+            QtWidgets.QMessageBox.critical(self, "ЕСКД", "Не удалось %s изделие:\n%s" % (
+                "изменить" if editing else "создать", exc))
             return
         self.created_object = obj
-        self.created_objects.append(obj)
+        if obj not in self.created_objects:
+            self.created_objects.append(obj)
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(obj)
-        self.status_label.setText("Вставлено: %s. Можно выбрать следующую грань." % obj.Label)
-        App.Console.PrintMessage("ЕСКД: создано изделие %s.\n" % obj.Label2)
+        self.status_label.setText(("Изменено: %s. Можно выбрать другие параметры." if editing
+                                   else "Вставлено: %s. Можно выбрать следующую грань.") % obj.Label)
+        App.Console.PrintMessage("ЕСКД: %s изделие %s.\n" % (
+            "изменено" if editing else "создано", obj.Label2))
 
 
 class StandardPartCommand:
     def GetResources(self):
-        return {
-            "Pixmap": os.path.join(ICONS, "ESKD_standard_part.svg"),
-            "MenuText": "Стандартное изделие",
-            "ToolTip": ("Каталог с таблицей типоразмеров, условной резьбой, "
-                        "3D-предпросмотром и привязкой без смены верстака"),
-        }
+        return {"Pixmap": os.path.join(ICONS, "ESKD_standard_part.svg"),
+                "MenuText": "Стандартное изделие",
+                "ToolTip": "Вставка или изменение стандартного изделия: %d семейств, типоразмеры, условная резьба и привязка" % len(standard_parts.FAMILIES)}
 
     def IsActive(self):
         return App.ActiveDocument is not None
 
     def Activated(self):
-        dialog = StandardPartDialog(Gui.getMainWindow())
+        selection = Gui.Selection.getSelection()
+        edit_object = selection[0] if len(selection) == 1 and getattr(selection[0], "ESKD_StandardPart", False) else None
+        dialog = StandardPartDialog(Gui.getMainWindow(), edit_object=edit_object)
         _ACTIVE_DIALOGS.append(dialog)
         dialog.finished.connect(lambda _result, item=dialog: _release_dialog(item))
         dialog.show()

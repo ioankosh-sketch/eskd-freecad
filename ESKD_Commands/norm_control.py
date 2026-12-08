@@ -419,7 +419,7 @@ def audit_document(doc, include_visual=None):
         SEVERITY_ORDER[issue["severity"]], issue["category"],
         issue["object_label"], issue["code"]))
     return {
-        "version": "0.19.0",
+        "version": "0.21.1",
         "document": doc.Name,
         "document_label": doc.Label,
         "ok": errors == 0,

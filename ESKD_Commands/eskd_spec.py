@@ -35,8 +35,41 @@ def _type_id(obj):
     return getattr(obj, "TypeId", "") or ""
 
 
-def _has_shape(obj):
-    return getattr(obj, "Shape", None) is not None
+def _has_solid(obj):
+    """Есть ли у объекта непустая твёрдая геометрия."""
+    shape = getattr(obj, "Shape", None)
+    if shape is None:
+        return False
+    try:
+        return bool(getattr(shape, "Solids", [])) and float(shape.Volume) > 0.0
+    except Exception:
+        return False
+
+
+def _physical_products(doc):
+    """Итоговые изделия без промежуточных операций и исходных тел.
+
+    PartDesign::Body учитывается один раз, а его Pad/Pocket/Chamfer и другие
+    признаки пропускаются. Для Part-операций исходный объект пропускается,
+    если его геометрия использована другой твёрдотельной операцией.
+    Видимость намеренно не проверяется: скрытая деталь остаётся в сборке.
+    """
+    solids = [obj for obj in doc.Objects
+              if _has_solid(obj) and _type_id(obj) != "App::Part"]
+    solid_set = set(solids)
+    products = []
+    for obj in solids:
+        type_id = _type_id(obj)
+        if type_id.startswith("PartDesign::") and type_id != "PartDesign::Body":
+            continue
+        try:
+            if any(parent in solid_set and _type_id(parent) != "App::Part"
+                   for parent in (getattr(obj, "InList", []) or [])):
+                continue
+        except Exception:
+            pass
+        products.append(obj)
+    return products
 
 
 def _designation(obj):
@@ -71,18 +104,18 @@ def collect_items(doc):
     """Состав спецификации: список словарей-позиций с присвоенными номерами."""
     containers = [o for o in doc.Objects if _type_id(o) == "App::Part"]
     raw = []  # (объект, раздел)
+    products = set(_physical_products(doc))
     if containers:
         root = containers[0]
         children = getattr(root, "Group", None) or getattr(root, "OutList", []) or []
         for obj in children:
             if _type_id(obj) == "App::Part":
                 raw.append((obj, "Сборочные единицы"))
-            elif _has_shape(obj):
+            elif obj in products:
                 raw.append((obj, _section(obj)))
     else:
-        for obj in doc.Objects:
-            if _has_shape(obj) and _type_id(obj).startswith("Part"):
-                raw.append((obj, _section(obj)))
+        for obj in products:
+            raw.append((obj, _section(obj)))
 
     # Группировка одинаковых изделий: ключ — обозначение+наименование
     grouped = {}

@@ -15,7 +15,7 @@ _ACTIVE_DIALOG = None
 class HelpDialog(QtWidgets.QDialog):
     def __init__(self):
         super(HelpDialog, self).__init__(Gui.getMainWindow())
-        self.setWindowTitle("Справка — ЕСКД for FreeCAD 0.19.0")
+        self.setWindowTitle("Справка — ЕСКД for FreeCAD 0.21.1")
         self.resize(1180, 760)
         self.setModal(False)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose, True)

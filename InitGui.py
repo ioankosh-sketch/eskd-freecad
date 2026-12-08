@@ -70,12 +70,13 @@ class ESKDWorkbench(Gui.Workbench):
         if addon_dir not in sys.path:
             sys.path.append(addon_dir)
 
-        from ESKD_Commands import (annotation_links, cmd_about, cmd_annotations, cmd_help,
+        from ESKD_Commands import (annotation_links, cmd_about, cmd_ai_assistant, cmd_annotations, cmd_help,
                                cmd_dim_style, cmd_dimension_tools, cmd_dimensions,
                                cmd_drawing_output, cmd_enterprise_settings, cmd_extended_annotations, cmd_fill_stamp, cmd_fit,
-                               cmd_insert_view, cmd_new_drawing, cmd_new_sheet,
+                               cmd_insert_view, cmd_material, cmd_new_drawing, cmd_new_sheet,
                                cmd_norm_control, cmd_position, cmd_proj_group, cmd_roughness,
-                               cmd_spec, cmd_standard_parts, cmd_techreq, position_tools, spec_auto,
+                               cmd_spec, cmd_standard_part_array, cmd_standard_parts,
+                               cmd_techreq, position_tools, spec_auto,
                                standard_part_tracking, workbench_guard)
         import FreeCADGui as Gui
         import TechDrawGui  # noqa: F401 — регистрирует штатные команды TechDraw
@@ -88,6 +89,7 @@ class ESKDWorkbench(Gui.Workbench):
         Gui.addCommand("ESKD_Fit", cmd_fit.FitCommand())
         Gui.addCommand("ESKD_ExtendedFit", cmd_dimension_tools.ExtendedFitCommand())
         Gui.addCommand("ESKD_StandardPart", cmd_standard_parts.StandardPartCommand())
+        Gui.addCommand("ESKD_StandardPartArray", cmd_standard_part_array.StandardPartArrayCommand())
         Gui.addCommand("ESKD_Spec", cmd_spec.SpecCommand())
         Gui.addCommand("ESKD_Position", cmd_position.PositionCommand())
         Gui.addCommand("ESKD_PositionAudit", cmd_position.PositionAuditCommand())
@@ -96,9 +98,11 @@ class ESKDWorkbench(Gui.Workbench):
         Gui.addCommand("ESKD_ExportPDF", cmd_drawing_output.ExportPdfCommand())
         Gui.addCommand("ESKD_ExportDXF", cmd_drawing_output.ExportDxfCommand())
         Gui.addCommand("ESKD_FillStamp", cmd_fill_stamp.FillStampCommand())
+        Gui.addCommand("ESKD_Material", cmd_material.MaterialCommand())
         Gui.addCommand("ESKD_Roughness", cmd_roughness.RoughnessCommand())
         Gui.addCommand("ESKD_TechReq", cmd_techreq.TechReqCommand())
         Gui.addCommand("ESKD_EnterpriseSettings", cmd_enterprise_settings.EnterpriseSettingsCommand())
+        Gui.addCommand("ESKD_AIAssistant", cmd_ai_assistant.AIAssistantCommand())
         Gui.addCommand("ESKD_Help", cmd_help.HelpCommand())
         Gui.addCommand("ESKD_About", cmd_about.AboutCommand())
         Gui.addCommand("ESKD_LineStyle", cmd_annotations.LineStyleCommand())
@@ -123,9 +127,10 @@ class ESKDWorkbench(Gui.Workbench):
 
         commands = ["ESKD_NewDrawing", "ESKD_NewSheet", "ESKD_InsertView",
                     "ESKD_ProjGroup", "ESKD_DimStyle", "ESKD_Fit", "ESKD_ExtendedFit",
-                    "ESKD_Spec", "ESKD_StandardPart", "ESKD_Position", "ESKD_PositionAudit",
-                    "ESKD_NormControl", "ESKD_FillStamp", "ESKD_Roughness", "ESKD_TechReq",
-                    "ESKD_EnterpriseSettings", "ESKD_Help", "ESKD_About"]
+                    "ESKD_Spec", "ESKD_StandardPart", "ESKD_StandardPartArray",
+                    "ESKD_Position", "ESKD_PositionAudit",
+                    "ESKD_NormControl", "ESKD_FillStamp", "ESKD_Material", "ESKD_Roughness", "ESKD_TechReq",
+                    "ESKD_EnterpriseSettings", "ESKD_AIAssistant", "ESKD_Help", "ESKD_About"]
         self.appendToolbar("ЕСКД", commands)
         self.appendMenu("ЕСКД", commands)
 

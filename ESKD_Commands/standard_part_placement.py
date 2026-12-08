@@ -160,13 +160,28 @@ def resolve_attachment(obj, subelement, picked_point=None):
 
 
 def validate_hole(attachment, family, diameter):
-    """Не допустить вставку стержня болта в заведомо меньшее отверстие."""
+    """Не допустить вставку стержня в заведомо меньшее отверстие."""
     hole_diameter = attachment.get("hole_diameter")
-    if (family == "bolt_hex" or family.startswith("screw_")) \
-            and hole_diameter is not None and hole_diameter + 1.0e-6 < float(diameter):
+    shank_families = {
+        "bolt_hex", "stud_1d", "pin_cylindrical", "pin_taper",
+        "rivet_round", "rivet_countersunk", "eye_bolt", "set_screw_flat",
+        "pin_spring_slotted", "grease_nipple_straight",
+    }
+    threaded_shank = (family in {"bolt_hex", "set_screw_flat", "grease_nipple_straight"}
+                      or family.startswith("screw_"))
+    if family not in shank_families and not threaded_shank:
+        return
+    if hole_diameter is None:
+        return
+    try:
+        nominal = float(diameter)
+    except (TypeError, ValueError):
+        from ESKD_Commands import standard_parts
+        nominal = float(standard_parts.get_size(diameter, family)["d"])
+    if hole_diameter + 1.0e-6 < nominal:
         raise AttachmentError(
-            "Диаметр отверстия %.3f мм меньше номинального диаметра стержня М%d."
-            % (hole_diameter, int(diameter)))
+            "Диаметр отверстия %.3f мм меньше номинального диаметра стержня %s мм."
+            % (hole_diameter, format(nominal, ".12g")))
 
 
 def local_placement(global_placement, container=None):
@@ -189,10 +204,36 @@ def describe(attachment, obj, subelement):
     return text
 
 
+def _ensure_global_attachment_reference(obj):
+    """Использовать глобальную ссылку между App::Part и PartDesign::Body.
+
+    Обычная App::PropertyLinkSub имеет локальную область и вызывает предупреждение
+    FreeCAD, когда крепёж в App::Part ссылается на Pocket внутри Body. Глобальная
+    разновидность сохраняет подэлемент FaceN/EdgeN и не ограничивает такую связь.
+    Старые динамические свойства переносятся без потери выбранной геометрии.
+    """
+    name = "ESKD_AttachmentReference"
+    global_type = "App::PropertyLinkSubGlobal"
+    if name not in obj.PropertiesList:
+        return
+    actual_type = obj.getTypeIdOfProperty(name)
+    if actual_type == global_type:
+        return
+    if actual_type != "App::PropertyLinkSub":
+        raise AttachmentError(
+            "Неожиданный тип свойства %s: %s" % (name, actual_type))
+    reference = getattr(obj, name, None)
+    obj.removeProperty(name)
+    obj.addProperty(global_type, name, "Привязка ЕСКД")
+    if reference:
+        setattr(obj, name, reference)
+
+
 def add_attachment_properties(obj, target_obj, subelement, attachment):
     """Сохранить ссылку, фактическую геометрию и настройки слежения."""
+    _ensure_global_attachment_reference(obj)
     properties = (
-        ("App::PropertyLinkSub", "ESKD_AttachmentReference",
+        ("App::PropertyLinkSubGlobal", "ESKD_AttachmentReference",
          (target_obj, [subelement])),
         ("App::PropertyString", "ESKD_AttachmentKind",
          "Отверстие" if attachment["kind"] == "hole" else "Плоская грань"),
