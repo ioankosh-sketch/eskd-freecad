@@ -304,7 +304,10 @@ def _audit_linked_symbols(audit, doc):
 
 
 def _audit_specification(audit, doc, specification_pages):
-    items = eskd_spec.collect_items(doc)
+    source_page = next((page for page in doc.Objects
+                        if _is(page, "TechDraw::DrawPage")
+                        and getattr(page, "ESKD_AssemblyRoot", None) is not None), None)
+    items = eskd_spec.collect_items(doc, root=eskd_spec.root_for_page(source_page))
     raw_objects = []
     for obj in doc.Objects:
         raw = str(getattr(obj, "SpecificationPositions", "") or
@@ -419,7 +422,7 @@ def audit_document(doc, include_visual=None):
         SEVERITY_ORDER[issue["severity"]], issue["category"],
         issue["object_label"], issue["code"]))
     return {
-        "version": "0.21.1",
+        "version": "0.22.0",
         "document": doc.Name,
         "document_label": doc.Label,
         "ok": errors == 0,

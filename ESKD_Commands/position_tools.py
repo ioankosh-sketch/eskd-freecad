@@ -151,7 +151,7 @@ def refresh_position(balloon, positions=None):
 
 
 def audit_positions(doc, page=None):
-    items = eskd_spec.collect_items(doc)
+    items = eskd_spec.collect_items(doc, root=eskd_spec.root_for_page(page))
     positions = load_positions(doc, page)
     expected = {name: pos for name, pos in positions.items()}
     errors = []

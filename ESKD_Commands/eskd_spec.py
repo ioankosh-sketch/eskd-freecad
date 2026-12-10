@@ -63,7 +63,12 @@ def _physical_products(doc):
         if type_id.startswith("PartDesign::") and type_id != "PartDesign::Body":
             continue
         try:
-            if any(parent in solid_set and _type_id(parent) != "App::Part"
+            # Пропускать исходную геометрию только для настоящих Part-операций.
+            # Обычный Part::Feature может быть изделием с привязкой ЕСКД:
+            # его ссылка на плиту не делает плиту промежуточной операцией.
+            if any(parent in solid_set
+                   and _type_id(parent).startswith("Part::")
+                   and _type_id(parent) not in ("Part::Feature", "Part::FeaturePython")
                    for parent in (getattr(obj, "InList", []) or [])):
                 continue
         except Exception:
@@ -100,11 +105,19 @@ def _section(obj, nested=False):
     return "Детали"
 
 
-def collect_items(doc):
-    """Состав спецификации: список словарей-позиций с присвоенными номерами."""
+def root_for_page(page):
+    """Сборка, закреплённая за листом; старые листы используют прежний выбор."""
+    root = getattr(page, "ESKD_AssemblyRoot", None) if page is not None else None
+    return root if _type_id(root) == "App::Part" else None
+
+
+def collect_items(doc, root=None):
+    """Состав спецификации для выбранной или первой сборки документа."""
     containers = [o for o in doc.Objects if _type_id(o) == "App::Part"]
     raw = []  # (объект, раздел)
     products = set(_physical_products(doc))
+    if root is not None and _type_id(root) == "App::Part":
+        containers = [root]
     if containers:
         root = containers[0]
         children = getattr(root, "Group", None) or getattr(root, "OutList", []) or []

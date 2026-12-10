@@ -10,7 +10,7 @@ import urllib.request
 
 import FreeCAD as App
 
-ADDON_VERSION = "0.21.1"
+ADDON_VERSION = "0.22.0"
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 SYSTEM_PROMPT = """Ты — русскоязычный инженерный помощник верстака «ЕСКД for FreeCAD».
 Помогаешь с FreeCAD, TechDraw, ЕСКД, оформлением чертежей, спецификациями и стандартными изделиями.

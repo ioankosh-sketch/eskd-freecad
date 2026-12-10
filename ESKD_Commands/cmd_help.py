@@ -15,7 +15,7 @@ _ACTIVE_DIALOG = None
 class HelpDialog(QtWidgets.QDialog):
     def __init__(self):
         super(HelpDialog, self).__init__(Gui.getMainWindow())
-        self.setWindowTitle("Справка — ЕСКД for FreeCAD 0.21.1")
+        self.setWindowTitle("Справка — ЕСКД for FreeCAD 0.22.0")
         self.resize(1180, 760)
         self.setModal(False)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose, True)
@@ -113,6 +113,8 @@ class HelpDialog(QtWidgets.QDialog):
         text = help_content.display_text(node) or (
             "## %s\n\nВыберите нужный подраздел в дереве слева." % node["title"])
         try:
+            base = os.path.dirname(os.path.abspath(node["source"])) + os.sep
+            self.browser.document().setBaseUrl(QtCore.QUrl.fromLocalFile(base))
             self.browser.setMarkdown(text)
         except AttributeError:
             self.browser.setPlainText(text)

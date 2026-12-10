@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>ESKD (ЕСКД)</name>
   <description>GOST-compliant engineering drawings in TechDraw: title blocks, dimensions, annotations, specifications, GOST materials and standard fasteners. Free for personal, educational, institutional and commercial use.</description>
-  <version>0.21.1</version>
-  <date>2026-12-08</date>
+  <version>0.22.0</version>
+  <date>2026-12-10</date>
 
   <maintainer email="ioankosh@gmail.com">Иван</maintainer>
 

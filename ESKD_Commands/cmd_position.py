@@ -92,7 +92,7 @@ class PositionCommand:
                 Gui.getMainWindow(), "ЕСКД",
                 "Сначала создайте спецификацию (кнопка «Спецификация»).")
             return
-        items = eskd_spec.collect_items(doc)
+        items = eskd_spec.collect_items(doc, root=eskd_spec.root_for_page(page))
         if not items:
             return
 

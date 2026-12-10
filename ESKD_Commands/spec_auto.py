@@ -118,7 +118,8 @@ def register_source(page, mode):
     setattr(page, MODE_PROPERTY, mode)
     install_observer(use_timer=False)
     from ESKD_Commands import eskd_spec
-    items = eskd_spec.collect_items(page.Document)
+    items = eskd_spec.collect_items(
+        page.Document, root=eskd_spec.root_for_page(page))
     _signatures[(page.Document.Name, page.Name)] = _source_signature(page, items)
 
 
@@ -145,7 +146,7 @@ def refresh_source_page(page, force=False):
             return None
 
     from ESKD_Commands import cmd_spec, eskd_spec
-    items = eskd_spec.collect_items(doc)
+    items = eskd_spec.collect_items(doc, root=eskd_spec.root_for_page(page))
     signature = _source_signature(page, items)
     key = (doc.Name, page.Name)
     if not force and _signatures.get(key) == signature:

@@ -70,7 +70,8 @@ class ESKDWorkbench(Gui.Workbench):
         if addon_dir not in sys.path:
             sys.path.append(addon_dir)
 
-        from ESKD_Commands import (annotation_links, cmd_about, cmd_ai_assistant, cmd_annotations, cmd_help,
+        from ESKD_Commands import (annotation_links, cmd_about, cmd_ai_assistant, cmd_annotations,
+                               cmd_assembly_drawing, cmd_help,
                                cmd_dim_style, cmd_dimension_tools, cmd_dimensions,
                                cmd_drawing_output, cmd_enterprise_settings, cmd_extended_annotations, cmd_fill_stamp, cmd_fit,
                                cmd_insert_view, cmd_material, cmd_new_drawing, cmd_new_sheet,
@@ -84,6 +85,7 @@ class ESKDWorkbench(Gui.Workbench):
         Gui.addCommand("ESKD_InsertView", cmd_insert_view.InsertViewCommand())
         Gui.addCommand("ESKD_ProjGroup", cmd_proj_group.ProjGroupCommand())
         Gui.addCommand("ESKD_NewDrawing", cmd_new_drawing.NewDrawingCommand())
+        Gui.addCommand("ESKD_AssemblyDrawing", cmd_assembly_drawing.AssemblyDrawingCommand())
         Gui.addCommand("ESKD_NewSheet", cmd_new_sheet.NewSheetCommand())
         Gui.addCommand("ESKD_DimStyle", cmd_dim_style.DimStyleCommand())
         Gui.addCommand("ESKD_Fit", cmd_fit.FitCommand())
@@ -125,7 +127,7 @@ class ESKDWorkbench(Gui.Workbench):
         # те же настройки, что и кнопка «Размеры по ГОСТ».
         cmd_dim_style._set_default_preferences()
 
-        commands = ["ESKD_NewDrawing", "ESKD_NewSheet", "ESKD_InsertView",
+        commands = ["ESKD_NewDrawing", "ESKD_AssemblyDrawing", "ESKD_NewSheet", "ESKD_InsertView",
                     "ESKD_ProjGroup", "ESKD_DimStyle", "ESKD_Fit", "ESKD_ExtendedFit",
                     "ESKD_Spec", "ESKD_StandardPart", "ESKD_StandardPartArray",
                     "ESKD_Position", "ESKD_PositionAudit",

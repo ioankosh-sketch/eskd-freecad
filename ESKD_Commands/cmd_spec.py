@@ -100,10 +100,12 @@ def _separate_page(source_doc, source_page, separate_document):
     return target_doc, target_page
 
 
-def _source_identity(source_doc, source_page):
-    """Наименование и обозначение изделия для штампов спецификации."""
+def _source_identity(source_doc, source_page, source_root=None):
+    """Наименование и обозначение выбранной сборки для штампов спецификации."""
     identity = {"name": "", "designation": ""}
-    root = next((obj for obj in source_doc.Objects if obj.TypeId == "App::Part"), None)
+    root = source_root or eskd_spec.root_for_page(source_page)
+    if root is None:
+        root = next((obj for obj in source_doc.Objects if obj.TypeId == "App::Part"), None)
     if root is not None:
         identity["name"] = str(getattr(root, "Label", "") or "")
         identity["designation"] = eskd_spec._designation(root)
@@ -204,8 +206,12 @@ def _put_spec(target_doc, target_page, items, rows=None, positions=None):
     return spec, height
 
 
-def create_specification(source_doc, source_page, items, mode="sheet"):
+def create_specification(source_doc, source_page, items, mode="sheet", source_root=None):
     """Тестируемое ядро команды. mode: sheet, document или overlay."""
+    if source_root is not None:
+        _ensure_property(source_page, "App::PropertyLink", "ESKD_AssemblyRoot",
+                         description="Сборка App::Part, связанная с этим чертежом")
+        source_page.ESKD_AssemblyRoot = source_root
     spec_auto.register_source(source_page, mode)
     positions = eskd_spec.positions_json(items)
     _ensure_property(source_page, "App::PropertyString", "SpecificationPositions",
@@ -269,7 +275,7 @@ class SpecCommand:
         page = find_page(doc)
         if page is None:
             return
-        items = eskd_spec.collect_items(doc)
+        items = eskd_spec.collect_items(doc, root=eskd_spec.root_for_page(page))
         if not items:
             QtWidgets.QMessageBox.information(
                 Gui.getMainWindow(), "ЕСКД",
